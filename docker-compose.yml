@@ -1,0 +1,24 @@
+# wren-quest-api on the DibberLab droplet. dibberlab-deploy runs `docker compose up -d --build` on every merge.
+# The API key is NOT in this repo: it lives on the droplet in /etc/wren-quest-api/env (ANTHROPIC_API_KEY=...),
+# mounted read-only. Usage counters persist in /var/lib/wren-quest-api.
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3070:3070"
+    volumes:
+      - /etc/wren-quest-api:/secrets:ro
+      - /var/lib/wren-quest-api:/data
+    environment:
+      WQ_ORIGINS: https://quest.dibberlab.me
+      WQ_MODEL: claude-haiku-5-5
+      WQ_SCENE_MODEL: claude-haiku-5-5
+      WQ_DAILY_TOKENS: "4000000"
+      WQ_IP_PER_MIN: "24"
+      WQ_IP_PER_DAY: "600"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
