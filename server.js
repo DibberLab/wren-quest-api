@@ -212,7 +212,9 @@ const ipOf = req => clip(req.headers['cf-connecting-ip'] || String(req.headers['
 export const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const origin = req.headers.origin && CFG.origins.includes(req.headers.origin) ? req.headers.origin : '';
-  if (url.pathname === '/healthz') return send(res, 200, { ok: true, key: haveKey(), day: usage.day, calls: usage.calls, budgetLeft: Math.max(0, CFG.dailyTokens - usage.tokens) });
+  // the game reads this from its own page, so it needs the same cross-site header as /talk (without it the browser hides the
+  // answer and the game thinks the relay is down)
+  if (url.pathname === '/healthz') return send(res, 200, { ok: true, key: haveKey(), day: usage.day, calls: usage.calls, budgetLeft: Math.max(0, CFG.dailyTokens - usage.tokens) }, origin);
   if (req.method === 'OPTIONS') {
     if (!origin) { res.writeHead(403); return res.end(); }
     res.writeHead(204, { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' });

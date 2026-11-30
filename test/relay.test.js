@@ -59,6 +59,8 @@ test('wrong origin, oversize body and rate limit are refused', async () => {
 
 test('healthz answers and preflight allows only the game', async () => {
   const h = await fetch(base + '/healthz'); assert.equal(h.status, 200); assert.equal((await h.json()).key, true);
+  const hg = await fetch(base + '/healthz', { headers: { origin: O } }); assert.equal(hg.headers.get('access-control-allow-origin'), O, 'the game can read healthz from its page');
+  const he = await fetch(base + '/healthz', { headers: { origin: 'https://evil.example' } }); assert.equal(he.headers.get('access-control-allow-origin'), null);
   const p = await fetch(base + '/talk', { method: 'OPTIONS', headers: { origin: O } }); assert.equal(p.status, 204);
   assert.equal(p.headers.get('access-control-allow-origin'), O);
 });
