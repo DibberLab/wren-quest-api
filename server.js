@@ -55,7 +55,8 @@ const SPEAK = {
                 type: { type: 'string', enum: RACT },
                 amount: { type: 'integer' }, for: { type: 'string', enum: ['hint', 'item', 'favor'] },
                 id: { type: 'string' }, item: { type: 'string' },
-                kind: { type: 'string', enum: ['gems', 'clear', 'visit'] }, target: { type: 'string' }, reward: { type: 'integer' },
+                kind: { type: 'string', enum: ['deliver', 'find', 'fetch', 'clear', 'visit', 'gems'] }, target: { type: 'string' }, reward: { type: 'integer' },
+                msg: { type: 'string' }, heart: { type: 'boolean' },
               },
             },
           },
@@ -121,7 +122,7 @@ export function cleanTurn(t) {
     if (a && RACT.includes(a.type) && a.type !== 'none') {
       const x = { type: a.type };
       if (a.type === 'pay') { x.amount = int(a.amount, 1, 200, 10); x.for = ['hint', 'item', 'favor'].includes(a.for) ? a.for : 'favor'; if (a.id) x.id = clip(a.id, 40); if (a.item) x.item = clip(a.item, 30); }
-      if (a.type === 'job') { x.kind = ['gems', 'clear', 'visit'].includes(a.kind) ? a.kind : 'gems'; x.target = clip(a.target, 40); x.reward = int(a.reward, 0, 120, 30); x.amount = int(a.amount, 0, 200, 0); }
+      if (a.type === 'job') { x.kind = ['deliver', 'find', 'fetch', 'clear', 'visit', 'gems'].includes(a.kind) ? a.kind : 'gems'; x.target = clip(a.target, 40); x.reward = int(a.reward, 0, 120, 30); x.amount = int(a.amount, 0, 200, 0); if (a.msg) x.msg = plain(a.msg, 100); if (a.heart === true) x.heart = true; }
       out.act = x;
     }
     return out;
