@@ -119,7 +119,7 @@ export function cleanTurn(t) {
   if (act.type === 'hint') { act.id = clip(t.act.id, 40); if (!act.id) act.type = 'none'; }
   let replies = Array.isArray(t.replies) ? t.replies.slice(0, 3) : [];
   replies = replies.map(r => {
-    const out = { text: plain(r && r.text, 100) };
+    const out = { text: plain(r && r.text, 160) };  // the game scrolls replies, so a long one is shown whole
     const a = r && r.act;
     if (a && RACT.includes(a.type) && a.type !== 'none') {
       const x = { type: a.type };
