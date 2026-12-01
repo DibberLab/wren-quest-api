@@ -65,6 +65,12 @@ test('healthz answers and preflight allows only the game', async () => {
   assert.equal(p.headers.get('access-control-allow-origin'), O);
 });
 
+test('job replies keep the new quest kinds, a message and a heart flag', () => {
+  const t = cleanTurn({ line: 'Take this to my brother.', replies: [{ text: 'I will.', act: { type: 'job', kind: 'deliver', target: 'f:3,4', reward: 999, msg: 'Tell him the debt is paid \u2014 all of it.', heart: true } }, { text: 'No.', act: { type: 'job', kind: 'conquer' } }] });
+  assert.equal(t.replies[0].act.kind, 'deliver'); assert.equal(t.replies[0].act.reward, 120); assert.equal(t.replies[0].act.msg, 'Tell him the debt is paid - all of it.'); assert.equal(t.replies[0].act.heart, true);
+  assert.equal(t.replies[1].act.kind, 'gems');
+});
+
 test('cleanTurn fills missing replies and drops bad actions', () => {
   const t = cleanTurn({ line: '', act: { type: 'launch_missiles' }, replies: [{ text: 'ok', act: { type: 'teleport' } }] });
   assert.equal(t.line, '...'); assert.equal(t.act.type, 'none'); assert.equal(t.replies.length, 3); assert.equal(t.replies[0].act, undefined);
