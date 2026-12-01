@@ -71,6 +71,12 @@ test('job replies keep the new quest kinds, a message and a heart flag', () => {
   assert.equal(t.replies[1].act.kind, 'gems');
 });
 
+test('long replies are cut at a word, never mid-word', () => {
+  const long = 'I have been awake since the third hole and the fairway has started taking notes about me personally, in a ledger, with a tiny quill';
+  const t = cleanTurn({ line: 'x', replies: [{ text: long }, { text: 'b' }, { text: 'c' }] });
+  assert.ok(t.replies[0].text.length <= 100 && long.startsWith(t.replies[0].text) && /[ ,]/.test(long[t.replies[0].text.length]));
+});
+
 test('cleanTurn fills missing replies and drops bad actions', () => {
   const t = cleanTurn({ line: '', act: { type: 'launch_missiles' }, replies: [{ text: 'ok', act: { type: 'teleport' } }] });
   assert.equal(t.line, '...'); assert.equal(t.act.type, 'none'); assert.equal(t.replies.length, 3); assert.equal(t.replies[0].act, undefined);

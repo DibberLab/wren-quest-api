@@ -33,7 +33,7 @@ const SPEAK = {
     type: 'object',
     required: ['line', 'mood', 'replies', 'act', 'rapport', 'note', 'end'],
     properties: {
-      line: { type: 'string', description: 'What the character says now (max 160 chars).' },
+      line: { type: 'string', description: 'What the character says now (max 240 chars).' },
       mood: { type: 'string', enum: MOODS },
       act: {
         type: 'object', required: ['type'],
@@ -48,7 +48,7 @@ const SPEAK = {
         items: {
           type: 'object', required: ['text'],
           properties: {
-            text: { type: 'string', description: 'What Wren says (max 54 chars).' },
+            text: { type: 'string', description: 'What Wren says (max 80 chars).' },
             act: {
               type: 'object', required: ['type'],
               properties: {
@@ -86,10 +86,12 @@ const int = (v, lo, hi, d = 0) => { const n = Math.round(Number(v)); return Numb
 const day = () => new Date().toISOString().slice(0, 10);
 
 // Plain-text cleanup for the 8-bit font: straight quotes, no emoji or symbols it can't draw.
+// cut at a word boundary, never mid-word (Wren's replies used to lose their last word)
+function words(s, n) { if (s.length <= n) return s; const k = s.lastIndexOf(' ', n); return (k > n * 0.6 ? s.slice(0, k) : s.slice(0, n)).replace(/[\s,;:-]+$/, ''); }
 function plain(s, n) {
-  return clip(String(s || '')
+  return words(clip(String(s || '')
     .replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
-    .replace(/[^\x20-\x7e]/g, ''), n);
+    .replace(/[^\x20-\x7e]/g, ''), 2000), n);
 }
 
 // Prune a scene sent by the page: only known fields, every string capped, so the relay can't be used as a
@@ -117,7 +119,7 @@ export function cleanTurn(t) {
   if (act.type === 'hint') { act.id = clip(t.act.id, 40); if (!act.id) act.type = 'none'; }
   let replies = Array.isArray(t.replies) ? t.replies.slice(0, 3) : [];
   replies = replies.map(r => {
-    const out = { text: plain(r && r.text, 60) };
+    const out = { text: plain(r && r.text, 100) };
     const a = r && r.act;
     if (a && RACT.includes(a.type) && a.type !== 'none') {
       const x = { type: a.type };
@@ -130,7 +132,7 @@ export function cleanTurn(t) {
   const fill = ['[nods slowly]', 'Anyway. I have to go.', '[walks off]'];
   while (replies.length < 3) replies.push({ text: fill[replies.length] });
   const out = {
-    line: plain(t.line, 200) || '...',
+    line: plain(t.line, 300) || '...',
     mood: MOODS.includes(t.mood) ? t.mood : 'wary',
     act, replies,
     rapport: int(t.rapport, -2, 2, 0),
@@ -141,7 +143,7 @@ export function cleanTurn(t) {
   return out;
 }
 export function cleanPages(t, n) {
-  const p = Array.isArray(t && t.pages) ? t.pages.map(s => plain(s, 150)) : [];
+  const p = Array.isArray(t && t.pages) ? t.pages.map(s => plain(s, 260)) : [];
   return p.length === n && p.every(Boolean) ? p : null;
 }
 
